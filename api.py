@@ -180,15 +180,16 @@ ALLOWED_MIME_PREFIXES = {
     ".pptx": ["application/vnd.openxmlformats-officedocument.presentationml.presentation"],
 }
 
-# For magic detection (file command-style MIME)
-MAGIC_MIME_MAP = {
-    ".pdf": ["application/pdf"],
-    ".docx": ["application/zip", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],  # docx is zip-based
-    ".md": ["text/plain", "text/markdown"],
-    ".txt": ["text/plain"],
-    ".xlsx": ["application/zip", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
-    ".csv": ["text/plain", "text/csv"],
-    ".pptx": ["application/zip", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+# Magic byte signatures for supported formats (extension -> list of byte prefixes)
+# docx/xlsx/pptx are ZIP-based; text formats (md/txt/csv) have no reliable magic bytes
+MAGIC_SIGNATURES = {
+    ".pdf": [b"%PDF"],
+    ".docx": [b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"],
+    ".xlsx": [b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"],
+    ".pptx": [b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"],
+    ".md": [],
+    ".txt": [],
+    ".csv": [],
 }
 
 
@@ -226,23 +227,13 @@ async def upload_file(
                     detail="File must be 20 MB or smaller.",
                 )
 
-        # Validate MIME type using python-magic
-        try:
-            import magic
-            mime = magic.Magic(mime=True)
-            detected_mime = mime.from_buffer(bytes(content))
-        except Exception:
-            # Fallback: basic extension-based validation if magic not available
-            detected_mime = None
-
-        # Check if detected MIME matches expected for this extension
-        if detected_mime:
-            expected_mimes = MAGIC_MIME_MAP.get(ext, [])
-            if expected_mimes and not any(detected_mime.startswith(m) for m in expected_mimes):
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"File content does not match extension {ext}. Detected: {detected_mime}",
-                )
+        # Validate file content using magic byte signatures (portable, no native deps)
+        signatures = MAGIC_SIGNATURES.get(ext, [])
+        if signatures and not any(bytes(content).startswith(sig) for sig in signatures):
+            raise HTTPException(
+                status_code=400,
+                detail=f"File content does not match extension {ext}. Invalid file format.",
+            )
 
         service = request.app.state.rag_service
         upload_dir = Path(service.data_dir)
