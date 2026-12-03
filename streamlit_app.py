@@ -4,8 +4,12 @@ import streamlit as st
 from pathlib import Path
 
 
-# Read from Streamlit secrets (Cloud) or environment variable (local)
-API_URL = st.secrets.get("API_URL", os.getenv("API_URL", "http://127.0.0.1:8000"))
+# Read from environment variable (local) or Streamlit secrets (Cloud, optional)
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+if os.path.exists(os.path.join(".streamlit", "secrets.toml")) or os.path.exists(
+    os.path.expanduser(os.path.join("~", ".streamlit", "secrets.toml"))
+):
+    API_URL = st.secrets.get("API_URL", API_URL)
 
 st.set_page_config(
     page_title="Research Insight Assistant",
