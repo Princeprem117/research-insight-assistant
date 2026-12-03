@@ -1,0 +1,193 @@
+﻿question,search_type,k,rank,source,page,content,relevant
+Where does retrieval take place in a RAG pipeline?,mmr,3,1,langchain-retrieval-augmented-generation-white-paper.pdf,19,"18 
+Retrieve and Rerank Relevant Document Chunks 
+When a new query is input to the RAG pipeline, the retriever compares it against the chunks of 
+documentation to determine which chunks contain information similar to the query. The retriever 
+returns the “top k” chunks that are most similar (e.g., the top 10 chunks). The rerank model then 
+processes the top k chunks using a deep learning algorithm to perform an even better sort of 
+relevance. It returns the “top n” chunks which are most relevant to the query. The number of 
+“top k” and “top n” chunks returned are configurable as parameters for the retriever and 
+reranker. 
+ 
+In some cases, the rerank model winds up being redundant. It doesn’t change the order of 
+chunks returned by the retriever because the retriever already did a good enough job sorting 
+them. The reranker step can be skipped in these cases. 
+ 
+Rerank models that have been converted to OpenVINO™ IR format can be loaded using the",yes
+Where does retrieval take place in a RAG pipeline?,mmr,3,2,langchain-retrieval-augmented-generation-white-paper.pdf,4,"3 
+3. Explanation of RAG Pipeline 
+3.1. RAG Pipeline 
+A typical RAG pipeline consists of several stages and may use more than one deep learning 
+model in the question-answering process. An example full pipeline is shown below.  
+ 
+ 
+Figure 2. The RAG pipeline consists of preparation stages that occur offline (before deployment) and 
+active stages that occur when the user is interacting with the application. 
+ 
+The first four stages occur offline, before the model is deployed: 
+ 
+1. The source documents are loaded using an unstructured loader (which supports .txt, 
+.pdf, .html, etc). 
+2. The documents are split into chunks of text, making them easier to parse. The chunks of 
+text have to be short enough to fit in the LLM’s context window and must be small 
+enough to be accurately representable by a single embedding. 
+3. These text chunks are converted to vectors that numerically represent the information in 
+the text using an embedding model.",yes
+Where does retrieval take place in a RAG pipeline?,mmr,3,3,RAG_with_Deep_Agents_Corrected.pdf,18,"RAG WITH DEEP AGENTS 
+Retrieval-Augmented Generation • Technical Reference 
+          subagents=[chunk_analyst_subagent], 
+      ) 
+The main agent keeps the search_documentation tool. The chunk-analyst subagent uses built-in filesystem tools to 
+read chunk files but does not search the vector store directly.  
+</Step> 
+Run the agent 
+Run the RAG agent with the example query: 
+from langchain.messages import HumanMessage 
+EXAMPLE_QUERY = ""How do I stream intermediate tool results from a subagent?"" 
+if __name__ == ""__main__"": 
+    result = agent.invoke( 
+        {""messages"": [HumanMessage(content=EXAMPLE_QUERY)]} 
+    ) 
+    for msg in result.get(""messages"", []): 
+        if msg.text: 
+            print(msg.text) 
+When the agent runs, it: 
+11. Calls search_documentation with a query about subagent streaming. 
+12. Receives file paths such as /retrieved/a1b2c3d4/chunk_1.md. 
+13. Launches one or more task() calls to chunk-analyst, each scoped to a single chunk file.",no
+What is agentic RAG?,mmr,3,1,A Survey on AGENTIC RAG.pdf,14,"evaluation criteria exist.
+Example Applications:
+• Improving literary translations through multiple evaluation and refinement cycles.
+• Conducting multi-round research queries where additional iterations refine search results.
+5 Taxonomy of Agentic RAG Systems
+Agentic Retrieval-Augmented Generation (RAG) systems can be categorized into distinct architectural frameworks
+based on their complexity and design principles. These include single-agent architectures, multi-agent systems, and hi-
+erarchical agentic architectures. Each framework is tailored to address specific challenges and optimize performance for
+diverse applications. This section provides a detailed taxonomy of these architectures, highlighting their characteristics,
+strengths, and limitations.
+5.1 Single-Agent Agentic RAG: Router
+ASingle-Agent Agentic RAG:[ 32] serves as a centralized decision-making system where a single agent manages the",yes
+What is agentic RAG?,mmr,3,2,A Survey on AGENTIC RAG.pdf,36,"[8] Meng-Chieh Lee, Qi Zhu, Costas Mavromatis, Zhen Han, Soji Adeshina, Vassilis N. Ioannidis, Huzefa Rangwala,
+and Christos Faloutsos. Agent-g: An agentic framework for graph retrieval augmented generation, 2024.
+[9] Penghao Zhao, Hailin Zhang, Qinhan Yu, Zhengren Wang, Yunteng Geng, Fangcheng Fu, Ling Yang, Wentao
+Zhang, Jie Jiang, and Bin Cui. Retrieval-augmented generation for ai-generated content: A survey, 2024.
+[10] Zhengbao Jiang, Frank F. Xu, Luyu Gao, Zhiqing Sun, Qian Liu, Jane Dwivedi-Yu, Yiming Yang, Jamie Callan,
+and Graham Neubig. Active retrieval augmented generation, 2023.
+36",yes
+What is agentic RAG?,mmr,3,3,A Survey on AGENTIC RAG.pdf,2,"Despite these advances, LLMs remain constrained by static pre-training data, often producing outdated responses,
+hallucinated content [7], and failing to adapt to evolving real-world information.
+Retrieval-Augmented Generation (RAG) [8, 9] addresses these limitations by integrating external knowledge into
+generation at inference time. By combining LLM capabilities with retrieval mechanisms [10] over vector databases [11],
+APIs, or web sources, RAG improves factual grounding, relevance, and timeliness. However, traditional RAG pipelines
+are typically static and linear, limiting complex multi-step reasoning, deep contextual understanding, and iterative
+response refinement. These limitations motivate autonomous control mechanisms that dynamically decide when to
+retrieve, how to reformulate queries, and when sufficient evidence has been collected.
+In parallel, advances in agentic AI [ 12] have introduced intelligent agents capable of perception, reasoning, and",no
+How does the Deep Agents implementation perform vector similarity search?,mmr,3,1,RAG_with_Deep_Agents_Corrected.pdf,11,"RAG WITH DEEP AGENTS 
+Retrieval-Augmented Generation • Technical Reference 
+Store chunks and embeddings in VectorStore 
+A VectorStore (/oss/python/integrations/vectorstores) persists document chunks and their embeddings, enabling 
+similarity search to retrieve relevant sections when a user asks a question.  
+You can choose from many different vector store integrations (/oss/python/integrations/vectorstores/) which all use 
+the same Interface (https://reference.langchain.com/python/langchain -core/vectorstores/base/VectorStore). 
+Use the embeddings model that you selected in the previous step to configure your VectorStore: 
+In-memory 
+    pip install -U ""langchain-core"" 
+    from langchain_core.vectorstores import InMemoryVectorStore 
+    vector_store = InMemoryVectorStore(embeddings) 
+Amazon OpenSearch 
+    pip install -qU  boto3 
+    from opensearchpy import RequestsHttpConnection 
+    service = ""es""  # must set the service as 'es' 
+    region = ""us-east-2""",yes
+How does the Deep Agents implementation perform vector similarity search?,mmr,3,2,A Survey on AGENTIC RAG.pdf,36,"[8] Meng-Chieh Lee, Qi Zhu, Costas Mavromatis, Zhen Han, Soji Adeshina, Vassilis N. Ioannidis, Huzefa Rangwala,
+and Christos Faloutsos. Agent-g: An agentic framework for graph retrieval augmented generation, 2024.
+[9] Penghao Zhao, Hailin Zhang, Qinhan Yu, Zhengren Wang, Yunteng Geng, Fangcheng Fu, Ling Yang, Wentao
+Zhang, Jie Jiang, and Bin Cui. Retrieval-augmented generation for ai-generated content: A survey, 2024.
+[10] Zhengbao Jiang, Frank F. Xu, Luyu Gao, Zhiqing Sun, Qian Liu, Jane Dwivedi-Yu, Yiming Yang, Jamie Callan,
+and Graham Neubig. Active retrieval augmented generation, 2023.
+36",yes
+How does the Deep Agents implementation perform vector similarity search?,mmr,3,3,A Survey on AGENTIC RAG.pdf,32,"relationships and semantic queries. Alongside Neo4j, vector databases like Weaviate, Pinecone, Milvus, and
+Qdrant provide efficient similarity search and retrieval capabilities, forming the backbone of high-performance
+Agentic Retrieval-Augmented Generation (RAG) workflows.
+9 Comparative Analysis of Agentic RAG Frameworks
+Table 2 compares Traditional RAG and Agentic RAG across key dimensions. Traditional RAG offers simplicity for
+basic tasks, while Agentic RAG introduces enhanced reasoning and scalability through multi-agent collaboration.
+Understanding their respective strengths and limitations is essential for selecting an architecture that meets specific
+application requirements.
+9.1 Comparative Insights and Design Trade-offs
+A taxonomy-driven analysis reveals key trade-offs beyond feature-level distinctions. Single-agent architectures
+favor simplicity and low latency but struggle with multi-domain reasoning. Multi-agent systems improve scalability",no
+How do embeddings support retrieval in LangChain?,mmr,3,1,langchain-retrieval-augmented-generation-white-paper.pdf,5,"contained in the words. Embeddings make it so deep learning models and other algorithms can 
+numerically calculate the relationships between pieces of text, allowing them to perform tasks 
+such as clustering or retrieval. In the case of RAG, embeddings are used to compare the user 
+input to the stored documents so the pipeline can retrieve the pieces of text that are similar to 
+the user query. It occurs at the “Embedding” stages in the pipeline diagram shown in Section 
+3.1.  
+ 
+ 
+Figure 3. Embedding models convert text into high-dimensional numerical vectors. 
+ 
+Converting a series of words into a series of vectors that contain the semantic meaning of the 
+words is not a straightforward task. It requires the use of embedding models, which are deep 
+learning models trained to efficiently encode words into high-dimensional vectors. A list of 
+popular embedding models can be found at the Massive Text Embedding Benchmark 
+Leaderboard.",yes
+How do embeddings support retrieval in LangChain?,mmr,3,2,langchain-retrieval-augmented-generation-white-paper.pdf,16,"loading different kinds of documents: PDFs, text files, Word, PowerPoint, YouTube 
+transcriptions, and many more. Once the documents are loaded, they can be converted to 
+vectors using an embedding model. 
+ 
+Splitting Documents 
+Text splitters break up a document into chunks of text. The size of the chunks can be specified 
+in the LangChain interface. The optimal chunk size is mainly determined by the size of the 
+model's context window. There are many types of text splitters. They differ in what the text splits 
+on (e.g. sentences, paragraphs, certain characters, code blocks). They also differ on how chunk 
+size is measured and how much they allow chunks to overlap. 
+ 
+Embedding Documents 
+The Embeddings module in LangChain provides a standard interface for loading and inference 
+with many different types of text embedding models. The base Embeddings class has methods 
+for embedding a full document or a user query.",yes
+How do embeddings support retrieval in LangChain?,mmr,3,3,RAG_with_Deep_Agents_Corrected.pdf,19,"embeddings = OpenAIEmbeddings(model=""text-embedding-3-small"") 
+vector_store = InMemoryVectorStore(embedding=embeddings) 
+vector_store.add_documents(documents=all_splits) 
+print(f""Indexed {len(all_splits)} chunks."") 
+backend = StateBackend() 
+@tool(parse_docstring=True) 
+def search_documentation(query: str) -> str: 
+    """"""Search LangChain documentation and save matching chunks to the agent filesystem. 
+    Args: 
+        query: Natural language search query. 
+    Returns: 
+        File paths where retrieved chunks were saved under /retrieved/. 
+    """""" 
+    retrieved_docs = vector_store.similarity_search(query, k=4) 
+    batch_id = uuid7().hex[:8] 
+    uploads: list[tuple[str, bytes]] = [] 
+    saved_paths: list[str] = [] 
+    for index, doc in enumerate(retrieved_docs, start=1): 
+        path = f""/retrieved/{batch_id}/chunk_{index}.md""",no
+What RAG approaches are discussed in the agentic RAG survey?,mmr,3,1,A Survey on AGENTIC RAG.pdf,2,"the system reasons over external evidence—coordinating retrieval, validating information, invoking tools, and refining
+responses—making Agentic RAG effective for complex, multi-domain tasks requiring precision and adaptability, as
+illustrated in Fig. 1.
+Despite rapidly growing interest, the Agentic RAG field remains fragmented, with diverse architectures, inconsistent
+terminology, and limited comparative understanding. Existing work focuses on individual frameworks or application-
+specific implementations, and no unified taxonomy currently organizes Agentic RAG systems along principled design
+dimensions.
+This paper presents an analytical survey aimed at structuring this emerging field. It reviews the evolution of RAG
+paradigms, including naïve, modular, and graph-based RAG [17], and their transition toward agentic systems. A princi-
+pled taxonomy of Agentic RAG architectures is introduced based on agent cardinality, control structure, autonomy, and",yes
+What RAG approaches are discussed in the agentic RAG survey?,mmr,3,2,A Survey on AGENTIC RAG.pdf,32,"Agentic RAG should not be viewed as a universal replacement for traditional RAG. While it offers superior adaptability
+and multi-step reasoning, it also introduces coordination complexity, latency, and computational cost. For simple
+fact retrieval or well-scoped queries, modular RAG pipelines provide sufficient performance with lower overhead.
+Practitioners should adopt agentic designs selectively, guided by task complexity.
+10.2 Architectural Choice Strongly Shapes System Behavior
+Different architectures lead to fundamentally different behaviors. Single-agent systems favor simplicity; multi-agent
+systems enable parallelism but require orchestration; hierarchical architectures introduce oversight at the expense
+32",no
+What RAG approaches are discussed in the agentic RAG survey?,mmr,3,3,RAG_with_Deep_Agents_Corrected.pdf,1,"RAG WITH DEEP AGENTS 
+Retrieval-Augmented Generation • Technical Reference 
+Retrieval Augmented Generation (RAG)  
+with Deep Agents  
+Formatted technical reference • Based on the supplied source document 
+Includes concepts, setup instructions, implementation examples, security notes, and full code.",no

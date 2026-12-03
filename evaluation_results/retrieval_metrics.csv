@@ -1,0 +1,6 @@
+﻿question,search_type,k,relevant_chunks,precision_at_k,reciprocal_rank
+Where does retrieval take place in a RAG pipeline?,mmr,3,2,0.6667,1.0
+What is agentic RAG?,mmr,3,2,0.6667,1.0
+How does the Deep Agents implementation perform vector similarity search?,mmr,3,2,0.6667,1.0
+How do embeddings support retrieval in LangChain?,mmr,3,2,0.6667,1.0
+What RAG approaches are discussed in the agentic RAG survey?,mmr,3,1,0.3333,1.0
