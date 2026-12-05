@@ -7,7 +7,7 @@ from langchain_core.chat_history import InMemoryChatMessageHistory
 from langchain_core.messages import HumanMessage, AIMessage
 from langchain_core.runnables.history import RunnableWithMessageHistory
 
-from app.ingestion.loaders import load_directory, load_file, SUPPORTED_EXTENSIONS
+from app.ingestion.loaders import load_file, SUPPORTED_EXTENSIONS
 from app.ingestion.splitter import split_documents
 from app.ingestion.embedder import create_embedding_model
 from app.vectorstore.store import (
@@ -121,11 +121,7 @@ class RAGService:
                 continue
 
             old_ids = get_source_chunk_ids(self.vector_store, source)
-            documents = load_directory(self.data_dir)  # loads all files, we'll filter below
-            # Filter to only this file's documents
-            documents = [d for d in documents if d.metadata.get("source") == source or d.metadata.get("source_path") == source]
-            if not documents:
-                documents = load_file(file_path)
+            documents = load_file(file_path)
             chunks = split_documents(documents)
 
             add_pdf_chunks(
