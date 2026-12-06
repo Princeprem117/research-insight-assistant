@@ -251,4 +251,4 @@ class RAGService:
             "filename": filename,
             "message": "Document and its indexed chunks were deleted.",
         }
-
+    
