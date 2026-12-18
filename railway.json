@@ -1,0 +1,40 @@
+{
+  "$schema": "https://railway.app/railway.json.schema.json",
+  "services": [
+    {
+      "name": "api",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "environment": "docker",
+      "ports": [
+        {
+          "internalPort": 8000,
+          "protocol": "TCP"
+        }
+      ],
+      "healthCheckPath": "/health",
+      "healthCheckTimeout": 120,
+      "envVars": {
+        "OPENROUTER_APIKEY": {
+          "value": "",
+          "isSecret": true
+        },
+        "OPENROUTER_MODEL": {
+          "value": "anthropic/claude-sonnet-4"
+        },
+        "CHROMA_PERSIST_DIRECTORY": {
+          "value": "/app/data/chroma"
+        },
+        "DATA_DIR": {
+          "value": "/app/data/raw"
+        }
+      }
+    }
+  ],
+  "domains": [
+    {
+      "serviceName": "api"
+    }
+  ]
+}

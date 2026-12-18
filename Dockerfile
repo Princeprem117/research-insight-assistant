@@ -48,10 +48,9 @@ ENV PYTHONUNBUFFERED=1 \
     CHROMA_PERSIST_DIRECTORY=/app/data/chroma \
     DATA_DIR=/app/data/raw
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+# Health check - use $PORT env var (Railway sets this)
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:$PORT/health || exit 1
 
-# Default command runs both services via supervisor or similar
-# For production, use separate containers or process manager
-CMD ["python", "-m", "uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+# Use $PORT environment variable (Railway sets PORT=8080 by default)
+CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port $PORT"]
