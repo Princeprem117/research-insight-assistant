@@ -28,9 +28,9 @@ USER app
 # Streamlit needs to connect to API at Railway service URL
 # API_URL should be set in Railway environment variables
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD curl -f http://localhost:$PORT/_stcore/health || exit 1
+# Health check - use $PORT env var (Railway sets PORT=8501 default)
+# Increased start-period to 120s for model loading and ChromaDB initialization
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 CMD curl -f http://localhost:${PORT:-8501}/_stcore/health || exit 1
 
 # Expose port
 EXPOSE 8501
