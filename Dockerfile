@@ -25,6 +25,7 @@ WORKDIR /app
 # Install runtime system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy installed packages from builder
@@ -49,8 +50,8 @@ ENV PYTHONUNBUFFERED=1 \
     DATA_DIR=/app/data/raw
 
 # Health check - use $PORT env var (Railway sets this)
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD curl -f http://localhost:$PORT/health || exit 1
+# Increased start-period to 120s for model loading and ChromaDB initialization
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 CMD curl -f http://localhost:$PORT/health || exit 1
 
 # Use $PORT environment variable (Railway sets PORT=8080 by default)
 CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port $PORT"]
