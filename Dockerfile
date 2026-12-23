@@ -49,9 +49,9 @@ ENV PYTHONUNBUFFERED=1 \
     CHROMA_PERSIST_DIRECTORY=/app/data/chroma \
     DATA_DIR=/app/data/raw
 
-# Health check - use $PORT env var (Railway sets this)
+# Health check - use $PORT env var (Railway sets PORT=8080 by default)
 # Increased start-period to 120s for model loading and ChromaDB initialization
-HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 CMD curl -f http://localhost:$PORT/health || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 CMD curl -f http://localhost:${PORT:-8000}/health || exit 1
 
 # Use $PORT environment variable (Railway sets PORT=8080 by default)
 CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port $PORT"]
